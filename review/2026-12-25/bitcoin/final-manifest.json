@@ -1,0 +1,25 @@
+{
+  "receipt": "SHA256SUMS.ots",
+  "digest_match": true,
+  "pending": [
+    "https://bob.btc.calendar.opentimestamps.org",
+    "https://alice.btc.calendar.opentimestamps.org",
+    "https://btc.calendar.catallaxy.com",
+    "https://finney.calendar.eternitywall.com"
+  ],
+  "bitcoin": [
+    {
+      "height": 981511,
+      "block_id": "00000000000000000000db07d3519f3108e4b05724e3ec4e27255e16f16cc4c0",
+      "header": "00000020efa189488d68c419ceed2b5d637a7418f64062ccbb6f000000000000000000006f7c421153b9eeeb1c9eead1962cccf3d7f99b03549acc8c085e4767287ba7874bed2d6b09170217be319baa",
+      "block_time_utc": "2026-12-25T04:12:59+00:00",
+      "checked_against_header": true,
+      "tips": {
+        "blockstream.info": 981516,
+        "mempool.space": 981516
+      },
+      "minimum_confirmations": 6
+    }
+  ],
+  "checked_utc": "2026-12-25T05:26:59.973879+00:00"
+}

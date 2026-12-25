@@ -6,6 +6,18 @@
 
 **先看运行模式。** `offline` 是合成数据演练，`live` 才会请求模型。每次运行单独存档，验证时请同时核对提交、运行编号和产物摘要。
 
+## 公开核查索引
+
+| 批次 | 采样来源 | 可复核材料 |
+| --- | --- | --- |
+| 18 条历史调用 | 本地 | [脱敏数据](history/2026-12-25/) · [双时间戳](history/2026-12-25/VERIFY.md) · [区块时间证明](review/2026-12-25/bitcoin/) |
+| 18 条同题复测 | GitHub Actions | [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51725068519) · [签名产物](https://github.com/VirtualHotBar/llm-api-consistency-test/releases/tag/live-20261225-51725068519) · [36 条交叉核对](review/2026-12-25/RESULTS.md) |
+| 48 条配对计划 | GitHub Actions | [测试设计和预先签署的摘要](paired-plan/) · [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51731403727) |
+
+**独立复核前两批。** 审核代码后在仓库根目录运行 `bash review/2026-12-25/verify.sh`。命令校验时间戳、GitHub 托管运行器的签名和原始输入摘要，并逐字复算两批统计，不调用模型。详见[依赖与证据边界](review/2026-12-25/)和[原厂及平台资料](review/2026-12-25/SOURCES.md)。
+
+前两批仅 6 条显式请求了输出概率，这 6 条均记录为 null。两批开放题中，第三题的思考量波动较大，不宜概括为全部持续偏短。
+
 ## 2026-12-25 本地采集的历史记录
 
 [18 条脱敏记录](history/2026-12-25/historical.jsonl) · [采集说明](history/2026-12-25/) · [校验步骤](history/2026-12-25/VERIFY.md) · [独立归档与时间戳](https://github.com/VirtualHotBar/llm-api-consistency-test/releases/tag/local-20261225)
@@ -45,7 +57,7 @@ python3 verify.py evidence --mode offline
 
 离线模式只生成固定模拟响应，不访问网络。模拟结果不可作为真实模型数据。
 
-## GitHub Actions
+## 18 条基础测试的 GitHub Actions 使用方法
 
 1. 如需自行复测，请将本项目放在你控制的独立公开仓库中，保留 `.github/workflows/`。审核代码并记录完整提交 SHA。工作流不在 fork 或非默认分支执行。不要让仓库使用自托管 runner。
 2. 在 Settings → Environments 新建 `sophnet-live`，限制为默认分支，配置审核人及分支保护。用专用限额密钥作为该环境的 Secret `SOPHNET_API_KEY`。不要把密钥放在仓库、输入框、日志或文件中。离线环境 `sophnet-offline` 不配置密钥。
