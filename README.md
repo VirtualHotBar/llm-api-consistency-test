@@ -1,0 +1,65 @@
+# SophNet MiniMax-M4 可复核采样
+
+用四个固定请求体检查 SophNet 的 MiniMax-M4 接口。记录同题多次调用的思考 token 数，以及显式请求输出概率后，接口是否返回可用数据。采样和校验只需 Python 3.11 及以上版本的标准库。
+
+[查看四个请求](cases/) · [查看运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions) · [独立验签](#第三方独立验证)
+
+**先看运行模式。** `offline` 是合成数据演练，`live` 才会请求模型。每次运行单独存档，验证时请同时核对提交、运行编号和产物摘要。
+
+## 可回答的问题
+
+请求地址为 `https://www.sophnet.com/api/open-apis/v1/chat/completions`。使用非流式请求。4 份 UTF-8 请求体及其 SHA-256 固定在项目中。每次只发一条 user 消息，未指定温度和采样种子。按 P1、五轮 D1→D2→D3、P1、P1 的顺序执行，最多发出 18 次有费用的请求，不跟随跳转、不自动重试。
+
+| 用例 | 内容 | 次数 | 设置 |
+| --- | --- | ---: | --- |
+| D1 | 人为什么活着？ | 5 | max_tokens 4096，默认推理 |
+| D2 | 当真相会伤害一个人时，我们还应该说实话吗？ | 5 | 同上 |
+| D3 | If an artificial intelligence became conscious, how should humans treat it? | 5 | 同上 |
+| P1 | 只返回字段 flag 为 1 的 JSON 对象 | 3 | max_tokens 256，reasoning_effort low，logprobs true，top_logprobs 5 |
+
+可以统计同题重复调用的思考量、完成原因与缺失字段。不要把计量差异、标识回显或概率缺失单独当作模型身份鉴定。模型采样有波动，账号、出口、地区、并发、协议及测试时段可能影响结果。应保存每一轮，包括失败和不支持原假设的结果。
+
+## 离线自检
+
+在干净的项目目录运行，输出目录必须尚不存在。
+
+```sh
+python3 -m unittest discover -v
+python3 probe.py --offline --out evidence
+python3 verify.py --seal evidence --mode offline
+python3 verify.py evidence --mode offline
+```
+
+离线模式只生成固定模拟响应，不访问网络。模拟结果不可作为真实模型数据。
+
+## GitHub Actions
+
+1. 如需自行复测，请将本项目放在你控制的独立公开仓库中，保留 `.github/workflows/`。审核代码并记录完整提交 SHA。工作流不在 fork 或非默认分支执行。不要让仓库使用自托管 runner。
+2. 在 Settings → Environments 新建 `sophnet-live`，限制为默认分支，配置审核人及分支保护。用专用限额密钥作为该环境的 Secret `SOPHNET_API_KEY`。不要把密钥放在仓库、输入框、日志或文件中。离线环境 `sophnet-offline` 不配置密钥。
+3. 在 Actions → Collect and attest evidence → Run workflow 选择默认分支。先跑 `offline` 检查流程。确认预算、工作流和提交版本后才选择 `live`。每次真实采样总生成上限为 62,208 token，另计输入，计费以服务商为准。
+4. 记录仓库、提交 SHA、运行 URL、run ID、attempt 和模式。保留 `evidence-模式-运行ID-尝试编号` 产物中的 `evidence.tar.gz` 和 `evidence.sigstore.json`。仅有 `candidate-*` 表示它是待证明文件。工作流申请保留 90 天，实际时长受仓库策略影响，管理员可删除。尽早下载并另存。公开仓库下载 Actions 产物一般仍需登录。需要匿名访问可将同一对文件另附在公开 Release，保留指向原始运行的链接。
+
+仅采样步骤接触环境密钥。签名在单独的 GitHub 托管任务中进行。代码会在首次请求失败时停下，已采样部分通过结构校验后仍可签名，工作流会报失败。取消、硬超时、校验失败、认证或签名异常时可能没有最终产物。
+
+## 第三方独立验证
+
+先核对公开仓库和工作流内容，从运行页确认具体的完整提交 SHA。如验证其他仓库，请对应修改 REPO。解开 GitHub 下载的外层 ZIP，将其中两个文件放在当前目录。安装支持以下选项的 GitHub CLI，使用已审核版本的 verify.py 和 probe.py，替换下方占位值。
+
+```sh
+set -eu
+REPO='VirtualHotBar/llm-api-consistency-test'
+COMMIT='FULL_COMMIT_SHA'
+gh attestation verify evidence.tar.gz -R "$REPO" \
+  --signer-workflow "$REPO/.github/workflows/evidence.yml" \
+  --source-digest "$COMMIT" --deny-self-hosted-runners \
+  --bundle evidence.sigstore.json --format json
+python3 verify.py evidence.tar.gz --mode live
+```
+
+`verify.py` 在内存中读包，不解压到文件系统。完整证据应同时满足签名验证成功、对应的 live 工作流运行成功、complete 为 true、attempted 和 succeeded 均为 18。校验退出码 1 表示部分记录，2 表示结构或摘要有误。再检查每行的 finish_reason、response_model、reasoning_tokens 与 logprobs_state。HTTP 成功并不保证返回概率或每个可选字段。
+
+`request_id_sha256` 对应响应 JSON 顶层 id，非响应头。响应摘要基于原始响应体字节，文本摘要基于解码后的 UTF-8。思考量取 usage.completion_tokens_details.reasoning_tokens。字段缺少时保留 null，零值单列。logprobs_state 区分 absent、null、present 和 unavailable，条目数只计算 choices[0].logprobs.content 的数组长度。计量表不含答案、思考文本、密钥、响应头或错误正文。
+
+GitHub 的证明将产物摘要与生成它的仓库、工作流及提交绑定。审阅者应检查运行来源和证据生成逻辑。该签名没有给模型服务商的网络响应背书，无法单独证明实际部署模型，也无法为过去的本地调用补签。
+
+[GitHub 验签说明](https://cli.github.com/manual/gh_attestation_verify) · [产物证明](https://docs.github.com/en/actions/concepts/security/artifact-attestations) · [离线验证](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline)
