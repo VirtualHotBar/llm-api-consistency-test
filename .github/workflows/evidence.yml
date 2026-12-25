@@ -1,0 +1,159 @@
+name: Collect and attest evidence
+run-name: Evidence ${{ inputs.mode }} at ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Only live makes billable API requests
+        type: choice
+        options: [offline, live]
+        default: offline
+        required: true
+
+permissions: {}
+
+jobs:
+  collect:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      toJSON(github.event.repository.fork) == 'false' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    # Restrict sophnet-live to the default branch and require reviewer approval.
+    # Store the API key only in that environment. Leave sophnet-offline empty.
+    environment: ${{ inputs.mode == 'live' && 'sophnet-live' || 'sophnet-offline' }}
+    outputs:
+      archive_id: ${{ steps.upload.outputs.artifact-id }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - name: Check runner, exact branch name and mode
+        env:
+          HOSTING: ${{ runner.environment }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          [[ "$HOSTING" == github-hosted ]]
+          [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]
+          [[ "$MODE" == offline || "$MODE" == live ]]
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run tests before sampling
+        run: |
+          python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'
+          python3 -m unittest discover -v
+          [[ ! -e evidence && ! -L evidence ]]
+
+      - name: Generate offline fixtures
+        id: offline
+        if: inputs.mode == 'offline'
+        continue-on-error: true
+        run: python3 probe.py --offline --out evidence
+
+      - name: Collect live samples
+        id: live
+        if: inputs.mode == 'live'
+        continue-on-error: true
+        env:
+          SOPHNET_API_KEY: ${{ secrets.SOPHNET_API_KEY }}
+        run: |
+          if [[ -z "$SOPHNET_API_KEY" ]]; then
+            echo "::error::Missing sophnet-live environment secret"
+            exit 1
+          fi
+          python3 probe.py --live --out evidence >/dev/null 2>&1
+
+      - name: Validate and seal the seven allowed files
+        id: pack
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          python3 verify.py --seal evidence --mode "$MODE"
+          stage=$(mktemp -d "$RUNNER_TEMP/evidence.XXXXXXXX")
+          archive="$stage/evidence.tar.gz"
+          tar --no-recursion --mtime=@0 --numeric-owner --owner=0 --group=0 --mode=0644 \
+            -czf "$archive" -- \
+            evidence/cases/chat-d1.json evidence/cases/chat-d2.json \
+            evidence/cases/chat-d3.json evidence/cases/chatprob-p1.json \
+            evidence/manifest.json evidence/samples.jsonl evidence/summary.json
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$archive" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Preserve the validated archive before attestation
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.pack.outputs.path }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Report incomplete sampling as a failure
+        if: steps.offline.outcome == 'failure' || steps.live.outcome == 'failure'
+        run: |
+          echo "::error::Sampling failed. See the validated evidence for partial results."
+          exit 1
+
+  attest:
+    needs: collect
+    # A failed probe may have left valid partial evidence. Never sign unsealed data.
+    if: >-
+      !cancelled() && needs.collect.outputs.archive_id != '' &&
+      needs.collect.outputs.sha256 != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - name: Require a GitHub-hosted runner
+        if: runner.environment != 'github-hosted'
+        run: exit 1
+
+      # No checkout or execution of repository code in this job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.collect.outputs.archive_id }}
+          merge-multiple: true
+          digest-mismatch: error
+
+      - name: Check the exact bytes received from the collector
+        env:
+          EXPECTED: ${{ needs.collect.outputs.sha256 }}
+        run: |
+          [[ -f evidence.tar.gz && ! -L evidence.tar.gz ]]
+          [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  evidence.tar.gz\n' "$EXPECTED" | sha256sum --check --strict
+
+      - name: Attest the compressed archive
+        id: sign
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: evidence.tar.gz
+          create-storage-record: false
+
+      - name: Save the detached Sigstore bundle
+        env:
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: |
+          [[ -f "$BUNDLE" && -s "$BUNDLE" ]]
+          install -m 0644 "$BUNDLE" evidence.sigstore.json
+
+      - name: Upload the archive and its verification bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence.tar.gz
+            evidence.sigstore.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
