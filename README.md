@@ -12,11 +12,11 @@
 | --- | --- | --- |
 | 18 条历史调用 | 本地 | [脱敏数据](history/2026-12-25/) · [双时间戳](history/2026-12-25/VERIFY.md) · [区块时间证明](review/2026-12-25/bitcoin/) |
 | 18 条同题复测 | GitHub Actions | [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51725068519) · [签名产物](https://github.com/VirtualHotBar/llm-api-consistency-test/releases/tag/live-20261225-51725068519) · [36 条交叉核对](review/2026-12-25/RESULTS.md) |
-| 48 条配对计划 | GitHub Actions | [测试设计和预先签署的摘要](paired-plan/) · [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51731403727) |
+| 48 条 M4/M3 配对实测 | GitHub Actions | [事先固定的计划](paired-plan/) · [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51731403727) · [配对分析](review/2026-12-25/paired/) · [简报 PDF](review/2026-12-25/sophnet-paired-20261225.pdf) |
 
-**独立复核前两批。** 审核代码后在仓库根目录运行 `bash review/2026-12-25/verify.sh`。命令校验时间戳、GitHub 托管运行器的签名和原始输入摘要，并逐字复算两批统计，不调用模型。详见[依赖与证据边界](review/2026-12-25/)和[原厂及平台资料](review/2026-12-25/SOURCES.md)。
+**复核全部 84 条记录。** 审核代码后在仓库根目录运行 `bash review/2026-12-25/verify-all.sh`。命令校验时间戳、GitHub 托管运行器的签名和原始输入摘要，并逐字复算三批统计，不调用模型。详见[依赖与证据边界](review/2026-12-25/)和[原厂及平台资料](review/2026-12-25/SOURCES.md)。
 
-前两批仅 6 条显式请求了输出概率，这 6 条均记录为 null。两批开放题中，第三题的思考量波动较大，不宜概括为全部持续偏短。
+三批合计 15 次明确请求输出概率，全部记录为 null（M4 12 次、M3 3 次）。最新一批中，M4 默认与显式 max 的 4 对完整记录里，后者的思考计数均更高。另 2 对涉及截断，详见[逐项对照表](review/2026-12-25/paired/RESULTS.md)。各批参数、采集环境和重复次数不同，不能据此确定底层模型身份。
 
 ## 2026-12-25 本地采集的历史记录
 
