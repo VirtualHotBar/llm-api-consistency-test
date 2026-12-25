@@ -1,0 +1,13 @@
+11c49f904519e8b0ac8d745942bc09dc48383ed42275866bd235dfa4e7b0dc3f  ./README.md
+878f93078322bb2cda9fadef16c604416bac2791637746485284e5f43c7ba4f7  ./VERIFY.md
+9a156c939fd4ca553b7371ec9bb0190d164e0739fc22b213eccf61c61c476c30  ./attachment.sha256
+0df65d36b705e107d23ef5183393ef58661b3ddf58c24bc03abcb6631b8b9cd5  ./check.py
+d396b65d1bb07b17555d0aa8f052d55103fd23dd50f8206ee1cbeaefd4bf846e  ./historical.jsonl
+f05c1f67ab4e3c20a33244495783f64b53ca80cb7cbb61ab5b7529825ba7c080  ./inputs/chat-d1.json
+d9e2fd157d0a8193be002dd42093f2af63c08b2a2fd31fb9224b92dba97e7a14  ./inputs/chat-d2.json
+97fb4eff99c4cc7fd30d6093840c2fe45833c02c6f37b928d5fb793456cbf9e8  ./inputs/chat-d3.json
+c4dfa3c961862c65b66e9addadd82d7b71f03c646e45e14fabba32cb0e6adb9f  ./inputs/chatprob-p1.json
+c52b7cc6fdb026d0765581ee585e14318ec628b145bc7bb18c2705f9b9e4a378  ./proofs/attachment-digicert.tsr
+2192ef106850a29565f82a0f513ab61e934e0615e101eff2b617b8e8938e7caa  ./proofs/attachment-sectigo.tsr
+2f9dca907c3ddafd384ac03df28cccda9f11f313110f908a3a0bbb412be21609  ./proofs/attachment.pdf.ots
+3d66cf30ebae129a0e3d55818bf7adad416134b1c59f03b411dea68fc1529d9e  ./proofs/attachment.tsq

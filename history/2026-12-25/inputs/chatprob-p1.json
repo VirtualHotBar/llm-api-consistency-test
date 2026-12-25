@@ -1,0 +1,1 @@
+{"model":"minimax-m4","stream":false,"messages":[{"role":"user","content":"请只返回 JSON 对象，键 flag 的值是数字 1。"}],"max_tokens":256,"logprobs":true,"top_logprobs":5,"reasoning_effort":"low"}
