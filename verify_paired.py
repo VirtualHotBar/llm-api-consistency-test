@@ -26,7 +26,7 @@ FILES = {"plan.json", "samples.jsonl", "summary.json"}
 KEYS = FIELDS | {"x_request_id_sha256", "arm", "round"}
 
 
-def read_files(path, seal):
+def read_files(path, seal, prefix="paired-evidence/"):
     names = FILES if seal else FILES | {"manifest.json"}
     data = {}
     if path.is_dir() and not path.is_symlink():
@@ -45,8 +45,8 @@ def read_files(path, seal):
         check(len(raw) <= 5 * LIMIT, "archive expanded beyond limit")
         with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as tar:
             for entry in tar:
-                name = entry.name.removeprefix("paired-evidence/")
-                check(entry.name == "paired-evidence/" + name and name in names
+                name = entry.name.removeprefix(prefix)
+                check(entry.name == prefix + name and name in names
                       and name not in data and entry.isfile() and 0 < entry.size <= LIMIT, "member")
                 data[name] = tar.extractfile(entry).read()
         check(set(data) == names, "incomplete archive")

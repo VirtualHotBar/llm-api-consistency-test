@@ -6,6 +6,14 @@
 
 **先看运行模式。** `offline` 是合成数据演练，`live` 才会请求模型。每次运行单独存档，验证时请同时核对提交、运行编号和产物摘要。
 
+## 双端指纹对照
+
+[预先固定的测试方法](fingerprint-plan/METHOD.md) · [24 条请求体与顺序](fingerprint-plan/plan.json) · [手动运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/workflows/fingerprint.yml)
+
+使用同一组原始 Chat 请求，在 MiniMax 官方和 SophNet 分别测试 MiniMax-M4 和 MiniMax-M3。每端 24 条，每个型号各 12 项。对照预组合与分解形式字符、混合空白的输入计量，概率、结构化输出、强制函数选择，以及默认、low、max、禁用思考时的响应。每项只有一次观察，不计算模型身份分数。
+
+在采样提交下运行 `bash fingerprint-plan/verify.sh` 可验证计划和脚本在采样前的时间戳。工作流默认离线模拟。真实测试需要两个独立的环境 `minimax-live` 和 `sophnet-live`，各自仅在相应的采集步骤提供本端密钥。两个压缩包共用一个签名，不能混用不同轮次。只有 live 才是实测。HTTP 400、422 和业务拒绝码 2013 作为可观察结果计入失败并继续，完整不等于全部请求成功。
+
 ## 公开核查索引
 
 | 批次 | 采样来源 | 可复核材料 |
@@ -14,7 +22,7 @@
 | 18 条同题复测 | GitHub Actions | [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51725068519) · [签名产物](https://github.com/VirtualHotBar/llm-api-consistency-test/releases/tag/live-20261225-51725068519) · [36 条交叉核对](review/2026-12-25/RESULTS.md) |
 | 48 条 M4/M3 配对实测 | GitHub Actions | [事先固定的计划](paired-plan/) · [运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51731403727) · [配对分析](review/2026-12-25/paired/) · [简报 PDF](review/2026-12-25/sophnet-paired-20261225.pdf) |
 
-**复核全部 84 条记录。** 审核代码后在仓库根目录运行 `bash review/2026-12-25/verify-all.sh`。命令校验时间戳、GitHub 托管运行器的签名和原始输入摘要，并逐字复算三批统计，不调用模型。详见[依赖与证据边界](review/2026-12-25/)和[原厂及平台资料](review/2026-12-25/SOURCES.md)。
+**复核前三批共 84 条记录。** 审核代码后在仓库根目录运行 `bash review/2026-12-25/verify-all.sh`。命令校验时间戳、GitHub 托管运行器的签名和原始输入摘要，并逐字复算三批统计，不调用模型。详见[依赖与证据边界](review/2026-12-25/)和[原厂及平台资料](review/2026-12-25/SOURCES.md)。
 
 三批合计 15 次明确请求输出概率，全部记录为 null（M4 12 次、M3 3 次）。最新一批中，M4 默认与显式 max 的 4 对完整记录里，后者的思考计数均更高。另 2 对涉及截断，详见[逐项对照表](review/2026-12-25/paired/RESULTS.md)。各批参数、采集环境和重复次数不同，不能据此确定底层模型身份。
 

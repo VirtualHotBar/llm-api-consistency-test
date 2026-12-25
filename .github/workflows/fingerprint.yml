@@ -1,0 +1,210 @@
+name: Collect and attest MiniMax and SophNet fingerprints
+run-name: Fingerprints ${{ inputs.mode }} at ${{ github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Live makes billable requests to both providers
+        type: choice
+        options: [offline, live]
+        default: offline
+        required: true
+
+concurrency:
+  group: fingerprint-evidence
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  collect:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      toJSON(github.event.repository.fork) == 'false' &&
+      github.event.repository.default_branch == 'main' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [minimax, sophnet]
+    # Restrict minimax-live and sophnet-live to main. Each has only its own
+    # environment secret. Keep sophnet-offline empty for both offline jobs.
+    environment: ${{ inputs.mode == 'live' && format('{0}-live', matrix.provider) || 'sophnet-offline' }}
+    env:
+      MODE: ${{ inputs.mode }}
+      PROVIDER: ${{ matrix.provider }}
+    # Each matrix leg sets only its own output keys.
+    outputs:
+      minimax_sha256: ${{ steps.pack.outputs.minimax_sha256 }}
+      sophnet_sha256: ${{ steps.pack.outputs.sophnet_sha256 }}
+      minimax_outcome: ${{ steps.pack.outputs.minimax_outcome }}
+      sophnet_outcome: ${{ steps.pack.outputs.sophnet_outcome }}
+    steps:
+      - name: Require a GitHub-hosted runner, exact default branch and valid inputs
+        env:
+          HOSTING: ${{ runner.environment }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          [[ "$HOSTING" == github-hosted ]]
+          [[ "$DEFAULT_BRANCH" == main && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$MODE" == offline || "$MODE" == live ]]
+          [[ "$PROVIDER" == minimax || "$PROVIDER" == sophnet ]]
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Run tests before sampling
+        run: |
+          python3 -B -m unittest discover -q
+          [[ ! -e evidence && ! -L evidence ]]
+
+      - name: Generate offline fixtures
+        id: offline
+        if: inputs.mode == 'offline'
+        continue-on-error: true
+        run: python3 fingerprint.py --mode "$MODE" --provider "$PROVIDER" --out evidence
+
+      - name: Collect from MiniMax
+        id: minimax
+        if: inputs.mode == 'live' && matrix.provider == 'minimax'
+        continue-on-error: true
+        env:
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+        run: |
+          if [[ -z "$MINIMAX_API_KEY" ]]; then
+            echo "::error::Missing minimax-live environment secret"
+            exit 1
+          fi
+          python3 fingerprint.py --mode "$MODE" --provider "$PROVIDER" --out evidence >/dev/null 2>&1
+
+      - name: Collect from SophNet
+        id: sophnet
+        if: inputs.mode == 'live' && matrix.provider == 'sophnet'
+        continue-on-error: true
+        env:
+          SOPHNET_API_KEY: ${{ secrets.SOPHNET_API_KEY }}
+        run: |
+          if [[ -z "$SOPHNET_API_KEY" ]]; then
+            echo "::error::Missing sophnet-live environment secret"
+            exit 1
+          fi
+          python3 fingerprint.py --mode "$MODE" --provider "$PROVIDER" --out evidence >/dev/null 2>&1
+
+      - name: Validate and seal the four allowed files
+        id: pack
+        env:
+          OUTCOME: ${{ inputs.mode == 'offline' && steps.offline.outcome || steps[matrix.provider].outcome }}
+        run: |
+          set -euo pipefail
+          [[ "$OUTCOME" == success || "$OUTCOME" == failure ]]
+          python3 verify_fingerprint.py --mode "$MODE" --provider "$PROVIDER" --seal evidence
+          stage=$(mktemp -d "$RUNNER_TEMP/fingerprint.XXXXXXXX")
+          archive="$stage/fingerprint-$PROVIDER.tar.gz"
+          tar --no-recursion --mtime=@0 --numeric-owner --owner=0 --group=0 --mode=0644 \
+            -czf "$archive" -- \
+            evidence/plan.json evidence/samples.jsonl evidence/summary.json evidence/manifest.json
+          sha=$(sha256sum "$archive" | cut -d' ' -f1)
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+          echo "${PROVIDER}_sha256=$sha" >> "$GITHUB_OUTPUT"
+          echo "${PROVIDER}_outcome=$OUTCOME" >> "$GITHUB_OUTPUT"
+
+      - name: Preserve this candidate independently of the other provider
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-fingerprint-${{ matrix.provider }}-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.pack.outputs.path }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
+
+  attest:
+    needs: collect
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    env:
+      MINIMAX_SHA: ${{ needs.collect.outputs.minimax_sha256 }}
+      SOPHNET_SHA: ${{ needs.collect.outputs.sophnet_sha256 }}
+      MINIMAX_OUTCOME: ${{ needs.collect.outputs.minimax_outcome }}
+      SOPHNET_OUTCOME: ${{ needs.collect.outputs.sophnet_outcome }}
+    steps:
+      - name: Require a GitHub-hosted runner and both collector outputs
+        env:
+          HOSTING: ${{ runner.environment }}
+        run: |
+          [[ "$HOSTING" == github-hosted ]]
+          [[ "$MINIMAX_SHA" =~ ^[a-f0-9]{64}$ && "$SOPHNET_SHA" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$MINIMAX_OUTCOME" == success || "$MINIMAX_OUTCOME" == failure ]]
+          [[ "$SOPHNET_OUTCOME" == success || "$SOPHNET_OUTCOME" == failure ]]
+
+      # No checkout or repository code. Exact names prevent mixing retries.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate-fingerprint-minimax-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          digest-mismatch: error
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: candidate-fingerprint-sophnet-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          digest-mismatch: error
+
+      - name: Check both archives against the collectors' hashes
+        run: |
+          [[ -f fingerprint-minimax.tar.gz && ! -L fingerprint-minimax.tar.gz ]]
+          [[ -f fingerprint-sophnet.tar.gz && ! -L fingerprint-sophnet.tar.gz ]]
+          printf '%s  fingerprint-minimax.tar.gz\n' "$MINIMAX_SHA" | sha256sum --check --strict
+          printf '%s  fingerprint-sophnet.tar.gz\n' "$SOPHNET_SHA" | sha256sum --check --strict
+
+      - name: Attest both archives together
+        id: sign
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            fingerprint-minimax.tar.gz
+            fingerprint-sophnet.tar.gz
+          create-storage-record: false
+
+      - name: Save the detached Sigstore bundle
+        env:
+          BUNDLE: ${{ steps.sign.outputs.bundle-path }}
+        run: |
+          [[ -f "$BUNDLE" && -s "$BUNDLE" ]]
+          install -m 0644 "$BUNDLE" fingerprint.sigstore.json
+
+      - name: Upload both archives and their shared verification bundle
+        id: publish
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fingerprint-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            fingerprint-minimax.tar.gz
+            fingerprint-sophnet.tar.gz
+            fingerprint.sigstore.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Report archive hashes and fail if sampling was incomplete
+        env:
+          ARTIFACT_URL: ${{ steps.publish.outputs.artifact-url }}
+        run: |
+          {
+            echo "## [Signed fingerprints]($ARTIFACT_URL)"
+            echo '| Provider | Sampling | Archive SHA-256 |'
+            echo '| --- | --- | --- |'
+            echo "| MiniMax | $MINIMAX_OUTCOME | $MINIMAX_SHA |"
+            echo "| SophNet | $SOPHNET_OUTCOME | $SOPHNET_SHA |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$MINIMAX_OUTCOME" != success || "$SOPHNET_OUTCOME" != success ]]; then
+            echo "::error::Sampling was incomplete. The signed archives preserve the validated partial results."
+            exit 1
+          fi
