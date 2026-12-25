@@ -6,6 +6,19 @@
 
 **先看运行模式。** `offline` 是合成数据演练，`live` 才会请求模型。每次运行单独存档，验证时请同时核对提交、运行编号和产物摘要。
 
+## 2026-12-25 本地采集的历史记录
+
+[18 条脱敏记录](history/2026-12-25/historical.jsonl) · [采集说明](history/2026-12-25/) · [校验步骤](history/2026-12-25/VERIFY.md) · [独立归档与时间戳](https://github.com/VirtualHotBar/llm-api-consistency-test/releases/tag/local-20261225)
+
+这批请求由本地程序在北京时间 11:29–11:32 采集。GitHub 仅托管历史资料。四份请求体与本仓库的 `cases/` 逐字节一致，不能把本次发布当作 Actions 执行记录。
+
+| 测试 | 次数 | 观测结果 |
+| --- | ---: | --- |
+| D1–D3 默认推理 | 15 | 思考 token 中位数 65，范围 17–903 |
+| P1 请求输出概率 | 3 | 3 次均返回 `choices[0].logprobs = null` |
+
+DigiCert 与 Sectigo 分别签发了 RFC 3161 时间戳。签名可核对文件摘要及其存在时间。它们无法证明服务端部署的模型身份。采样结果只描述当次调用。
+
 ## 可回答的问题
 
 请求地址为 `https://www.sophnet.com/api/open-apis/v1/chat/completions`。使用非流式请求。4 份 UTF-8 请求体及其 SHA-256 固定在项目中。每次只发一条 user 消息，未指定温度和采样种子。按 P1、五轮 D1→D2→D3、P1、P1 的顺序执行，最多发出 18 次有费用的请求，不跟随跳转、不自动重试。
