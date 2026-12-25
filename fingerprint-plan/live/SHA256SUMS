@@ -1,0 +1,5 @@
+3ba89612fbdb305594befceab423919d3450d5cd08f2a5439cb3590f90a14750  ./RESULTS.md
+7c2c3a3da5cddd9b154d50f0aea9626584fe22cdd5fe6e852d3b169681e80e93  ./fingerprint-minimax.tar.gz
+c5f016baa1fb0ed72cad9d31d9fe93653269349fef63075c700f0d81010cd1ee  ./fingerprint-sophnet.tar.gz
+64f953be1ccba045d264e1f4fd69193ddbf603baff5f16704599b0dd4ed58f1b  ./fingerprint.sigstore.json
+08fb5175972ad25dad233d42818ea29fe8558971e7c052be36eae36beccdf5ce  ./rekor.json

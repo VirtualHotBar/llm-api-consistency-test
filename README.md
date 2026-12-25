@@ -1,8 +1,10 @@
-# SophNet MiniMax-M4 可复核采样
+# MiniMax 与 SophNet 对话接口指纹对照
 
-用四个固定请求体检查 SophNet 的 MiniMax-M4 接口。记录同题多次调用的思考 token 数，以及显式请求输出概率后，接口是否返回可用数据。采样和校验只需 Python 3.11 及以上版本的标准库。
+**最新实测覆盖 12 组条件、两种型号和两个服务端。** 指定关闭思考时，M4 在原厂返回 HTTP 400，SophNet 则返回 HTTP 200 并报告 50 个思考 token。M3 在两端均返回 HTTP 200，计数分别为 0 和 51。概率和本轮分词测试均未提供可区分型号的信号。
 
-[查看四个请求](cases/) · [查看运行记录](https://github.com/VirtualHotBar/llm-api-consistency-test/actions) · [独立验签](#第三方独立验证)
+[查看完整对照](fingerprint-plan/) · [逐项结果](fingerprint-plan/live/RESULTS.md) · [实测运行](https://github.com/VirtualHotBar/llm-api-consistency-test/actions/runs/51735798356) · [下载复核资料](https://github.com/VirtualHotBar/llm-api-consistency-test/releases/tag/fingerprint-20261225-51735798356)
+
+在本次发布版本根目录运行 `bash fingerprint-plan/verify-run.sh` 核对计划、签名、48 条记录及汇总报告，无需模型密钥。每项仅一次观测，单凭结果无法鉴定实际底层模型。
 
 **先看运行模式。** `offline` 是合成数据演练，`live` 才会请求模型。每次运行单独存档，验证时请同时核对提交、运行编号和产物摘要。
 
@@ -14,7 +16,7 @@
 
 在采样提交下运行 `bash fingerprint-plan/verify.sh` 可验证计划和脚本在采样前的时间戳。工作流默认离线模拟。真实测试需要两个独立的环境 `minimax-live` 和 `sophnet-live`，各自仅在相应的采集步骤提供本端密钥。两个压缩包共用一个签名，不能混用不同轮次。只有 live 才是实测。HTTP 400、422 和业务拒绝码 2013 作为可观察结果计入失败并继续，完整不等于全部请求成功。
 
-## 公开核查索引
+## 早期三批单端记录
 
 | 批次 | 采样来源 | 可复核材料 |
 | --- | --- | --- |
@@ -39,7 +41,7 @@
 
 DigiCert 与 Sectigo 分别签发了 RFC 3161 时间戳。签名可核对文件摘要及其存在时间。它们无法证明服务端部署的模型身份。采样结果只描述当次调用。
 
-## 可回答的问题
+## 早期 18 条基础测试
 
 请求地址为 `https://www.sophnet.com/api/open-apis/v1/chat/completions`。使用非流式请求。4 份 UTF-8 请求体及其 SHA-256 固定在项目中。每次只发一条 user 消息，未指定温度和采样种子。按 P1、五轮 D1→D2→D3、P1、P1 的顺序执行，最多发出 18 次有费用的请求，不跟随跳转、不自动重试。
 
