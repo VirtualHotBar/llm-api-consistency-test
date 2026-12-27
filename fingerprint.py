@@ -34,10 +34,10 @@ def frozen_plan():
     return plan
 
 
-def post(provider, body, key):
+def post(provider, body, key, *, timeout=120):
     # Never accept credentials, hosts, request paths or headers from an input file.
     host, path, _ = TARGETS[provider]
-    conn = http.client.HTTPSConnection(host, 443, timeout=120)
+    conn = http.client.HTTPSConnection(host, 443, timeout=timeout)
     try:
         conn.request("POST", path, body, headers={
             "Content-Type": "application/json", "Authorization": "Bearer " + key,

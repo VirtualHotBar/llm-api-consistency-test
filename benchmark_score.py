@@ -14,13 +14,15 @@ def votes(v):
     return tuple('4' if x==a else '3' if x==b else '-' for x in v[2:])
 
 
-def analyze(paths,mode):
+def analyze(paths,mode,independent=False):
     if not 1<=len(paths)<=2:
         raise ValueError('pilot [extension]')
+    if independent and len(paths)!=1:
+        raise ValueError('separate run required')
     answers={}
     records={}
     qs={}
-    for stage,path in zip(STAGES,paths):
+    for stage,path in zip(STAGES[1:] if independent else STAGES,paths):
         for item in items(stage):
             qs[item['id']]=item
         for provider in TARGETS:
@@ -64,7 +66,9 @@ def analyze(paths,mode):
         table.append(f"- SophNet {m} 匹配原厂 M4 / M3 / 均不匹配 = {stat['4']} / {stat['3']} / {stat['-']}。")
     table+=['','## 语义选项换位','',
             '同一道题必须原版和换位版选中同一语义。仅在两端四路都稳定且两个原厂型号选择不同的组上比较。']
-    if len(paths)==2:
+    if independent:
+        table.append('独立批次只有换位版，不单独计算语义稳定性。')
+    elif len(paths)==2:
         stable=[0]*4
         comparisons=[]
         for q in prefs:
@@ -88,6 +92,7 @@ def analyze(paths,mode):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--mode',choices=('live','offline'),required=True)
+    p.add_argument('--independent',action='store_true')
     p.add_argument('paths',nargs='+',type=Path)
     a=p.parse_args()
-    print(analyze(a.paths,a.mode),end='')
+    print(analyze(a.paths,a.mode,a.independent),end='')

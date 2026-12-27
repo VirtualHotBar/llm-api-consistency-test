@@ -41,6 +41,9 @@ class Bench(unittest.TestCase):
                     file=next(out.iterdir())
                     file.rename(d/file.name)
             self.assertIn('原厂双有效 32 题，其中选择不同 0 题',score.analyze(dirs,'offline'))
+            self.assertIn('原厂双有效 24 题',score.analyze(dirs[1:],'offline',True))
+            with self.assertRaises(ValueError):
+                score.analyze(dirs,'offline',True)
             with self.assertRaises(ValueError):
                 score.analyze(dirs,'live')
             f=d/file.name

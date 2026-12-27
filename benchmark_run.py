@@ -69,7 +69,7 @@ def sample(req,provider,mode,key):
                         usage=dict(prompt_tokens=100,completion_tokens=40))
             code,data,rid = 200,encode(fake),None
         elif mode=='live' and key:
-            code,data,rid = post(provider,body,key)
+            code,data,rid = post(provider,body,key,timeout=300)
         else:
             raise ValueError('bad mode')
         row.update(http=code,header_id_sha256=rid,state='invalid')
@@ -120,7 +120,7 @@ def collect(mode,provider,stage,dest):
     key = os.environ.get(TARGETS[provider][2]) if mode=='live' else None
     if mode=='live' and (not key or os.getenv('GITHUB_RUN_ATTEMPT')!='1' or
                          os.getenv('GITHUB_REF')!='refs/heads/main' or os.getenv('GITHUB_ACTIONS')!='true' or
-                         os.getenv('GITHUB_RUN_NUMBER')!=dict(pilot='2',extension='3')[stage]):
+                         stage!='extension' or os.getenv('GITHUB_RUN_NUMBER')!='3'):
         raise ValueError('requires approved initial run')
     if manifest(stage)!=(BASE/(stage+'.json')).read_bytes():
         raise ValueError('plan changed')

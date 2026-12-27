@@ -63,7 +63,7 @@ jobs:
           [[ "$MODE" != live || "$GITHUB_RUN_ATTEMPT" == 1 ]]
           [[ "$MODE" == offline || "$MODE" == live ]]
           if [[ "$MODE" == live ]]; then
-            [[ "$STAGE:$GITHUB_RUN_NUMBER" == pilot:2 || "$STAGE:$GITHUB_RUN_NUMBER" == extension:3 ]]
+            [[ "$STAGE:$GITHUB_RUN_NUMBER" == extension:3 ]]
           fi
           [[ "$PROVIDER" == minimax || "$PROVIDER" == sophnet ]]
 
