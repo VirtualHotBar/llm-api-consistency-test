@@ -1,0 +1,226 @@
+[
+  {
+    "id": "B01",
+    "prompt": "What is the smallest prime whose digits sum to $19$?\nA. 1991\nB. 199\nC. 289\nD. 17\nE. 109\nF. 29\nG. 991\nH. 11\nI. 919\nJ. 5\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "B",
+    "subject": "math",
+    "source_id": "8713"
+  },
+  {
+    "id": "B02",
+    "prompt": "K-fold cross-validation is\nA. logarithmic in K\nB. exponential in K\nC. square root in K\nD. sine in K\nE. cubic in K\nF. factorial in K\nG. quadratic in K\nH. linear in K\nI. constant in K\nJ. cosine in K\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "computer science",
+    "source_id": "10455"
+  },
+  {
+    "id": "B03",
+    "prompt": "The rotational inertia of an object is greater when most of the mass is located\nA. at the ends of the object\nB. on the rotational axis\nC. at the bottom of the object\nD. in the center of the object\nE. at the top of the object\nF. near the rotational axis\nG. equally distributed throughout the object\nH. away from the axis\nI. at one side of the object\nJ. off center\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "physics",
+    "source_id": "10260"
+  },
+  {
+    "id": "B04",
+    "prompt": "The smallest change in measured variable to which instrument will respond is\nA. calibration.\nB. sensitivity.\nC. resolution.\nD. repeatability.\nE. linearity.\nF. precision.\nG. accuracy.\nH. scale.\nI. range.\nJ. reliability.\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "C",
+    "subject": "engineering",
+    "source_id": "11658"
+  },
+  {
+    "id": "B05",
+    "prompt": "For which integers n such that 3 <= n <= 11 is there only one group of order n (up to isomorphism)?\nA. For 3, 5, 7, and 11 only\nB. For 8, 9, 10, and 11 only\nC. For 4, 6, 8, and 10 only\nD. For 6, 7, 8, and 9 only\nE. For 3, 4, 5, and 6 only\nF. For 3, 5, 7, 9, and 11 only\nG. For 4, 5, 6, and 8 only\nH. For all integers n such that 3 <= n <= 11\nI. For no such integer n\nJ. For 5, 6, 7, 8, and 9 only\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "A",
+    "subject": "math",
+    "source_id": "8269"
+  },
+  {
+    "id": "B06",
+    "prompt": "Of the following, which best approximates the ratio of the number of nonterminal nodes to the total number of nodes in a complete K-ary tree of depth N?\nA. N/K\nB. (N-1)/K\nC. K-1/K\nD. N-1/m\nE. log_10 (1/N)\nF. 1/N\nG. (K-1)/N\nH. K/N\nI. 1/(K-1)\nJ. 1/K\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "J",
+    "subject": "computer science",
+    "source_id": "10590"
+  },
+  {
+    "id": "B07",
+    "prompt": "Big brother and little sister can balance on a seesaw because of balanced\nA. All of these\nB. densities\nC. frictions\nD. energies\nE. forces\nF. gravities\nG. torques\nH. masses\nI. volumes\nJ. velocities\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "G",
+    "subject": "physics",
+    "source_id": "9826"
+  },
+  {
+    "id": "B08",
+    "prompt": "Which of the following windings are necessary in case of all dc machines?\nA. star winding\nB. delta winding\nC. closed winding\nD. parallel winding\nE. zigzag winding\nF. spiral winding\nG. wave winding\nH. open type winding\nI. lap winding\nJ. series winding\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "C",
+    "subject": "engineering",
+    "source_id": "11888"
+  },
+  {
+    "id": "B09",
+    "prompt": "There are 230 calories in 4 ounces of a type of ice cream. How many calories are in 6 ounces of that ice cream?\nA. 380\nB. 370\nC. 360\nD. 350\nE. 400\nF. 236\nG. 232\nH. 345\nI. 460\nJ. 500\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "math",
+    "source_id": "8895"
+  },
+  {
+    "id": "B10",
+    "prompt": "For polynomial regression, which one of these structural assumptions is the one that most affects the trade-off between underfitting and overfitting:\nA. The choice of the loss function used in the learning algorithm\nB. The assumed variance of the Gaussian noise\nC. The number of input variables\nD. The use of regularization techniques\nE. The type of polynomial function used\nF. The use of a constant-term unit input\nG. The computational complexity of the algorithm\nH. The polynomial degree\nI. The scale of the input data\nJ. Whether we learn the weights by matrix inversion or gradient descent\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "computer science",
+    "source_id": "10452"
+  },
+  {
+    "id": "B11",
+    "prompt": "The highest ocean tides occur when Earth and the Moon are\nA. at a 45-degree angle to the Sun\nB. both at their furthest point from the Sun\nC. both at their closest point to the Sun\nD. lined up during winter\nE. at any angle to the Sun\nF. furthest from each other\nG. at right angles to the Sun\nH. lined up with the Sun\nI. lined up during spring\nJ. closest to each other\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "physics",
+    "source_id": "9317"
+  },
+  {
+    "id": "B12",
+    "prompt": "While operating on variable frequency supplies, the AC motor requires variable voltage in order to\nA. extend the motor's lifespan.\nB. increase the motor's efficiency.\nC. reduce the motor's noise.\nD. maintain a constant speed.\nE. improve the motor's torque.\nF. protect thyristor from dV / dt.\nG. improve the capabilities of the inverter.\nH. avoid effect of saturation.\nI. protect the insulation.\nJ. prevent the motor from overheating.\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "engineering",
+    "source_id": "11738"
+  },
+  {
+    "id": "B13",
+    "prompt": "Find the number that makes the statement true: 0.32 g = _ cg.\nA. 3.20\nB. 0.32\nC. 3200\nD. 32\nE. 3.2\nF. 32000\nG. 0.0032\nH. 320\nI. 3,200\nJ. 0.032\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "D",
+    "subject": "math",
+    "source_id": "7707"
+  },
+  {
+    "id": "B14",
+    "prompt": "Another term for out-of-distribution detection is?\nA. precision-recall detection\nB. underfitting detection\nC. bias-variance tradeoff detection\nD. regularization detection\nE. one-class detection\nF. overfitting detection\nG. cross-validation detection\nH. background detection\nI. train-test mismatch robustness\nJ. anomaly detection\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "J",
+    "subject": "computer science",
+    "source_id": "10557"
+  },
+  {
+    "id": "B15",
+    "prompt": "A magnetic field is directed perpendicular to the plane of a circular coil of area 0.2 m^2 and 250 turns. If the magnetic field is increased from 0.01 T to 0.06 T during a time interval of 0.25 s, the average induced EMF in the coil is\nA. 2.5 V\nB. 1.5 V\nC. 0.5 V\nD. 15 V\nE. 0.04 V\nF. 0.1 V\nG. 10 V\nH. 0.2 V\nI. 5 V\nJ. 20 V\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "G",
+    "subject": "physics",
+    "source_id": "10106"
+  },
+  {
+    "id": "B16",
+    "prompt": "In a dc machine 6 pole wave winding is used. The number of parallel paths are?\nA. 2\nB. 8\nC. 7\nD. 12\nE. 3\nF. 6\nG. 5\nH. 10\nI. 4\nJ. 1\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "A",
+    "subject": "engineering",
+    "source_id": "12127"
+  },
+  {
+    "id": "B17",
+    "prompt": "Positive integers $x$ and $y$ have a product of 56 and $x < y$. Seven times the reciprocal of the smaller integer plus 14 times the reciprocal of the larger integer equals 4. What is the value of $x$?\nA. 13\nB. 2\nC. 14\nD. 1\nE. 6\nF. 3\nG. 7\nH. 8\nI. 5\nJ. 4\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "B",
+    "subject": "math",
+    "source_id": "8272"
+  },
+  {
+    "id": "B18",
+    "prompt": "Let k >= 2. Let L be the set of strings in {0, 1}^* such that x \\in L if and only if the number of 0's in x is divisible by k and the number of 1's in x is odd. The minimum number of states in a deterministic finite automaton (DFA) that recognizes L is\nA. k - 2\nB. 2k\nC. k^2\nD. k log k\nE. k^2 + 2\nF. 2k + 1\nG. 2^k\nH. k + 2\nI. k^3\nJ. k + log k\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "B",
+    "subject": "computer science",
+    "source_id": "10593"
+  },
+  {
+    "id": "B19",
+    "prompt": "A capacitor loses half its remaining charge every second. If after five seconds its charge is q what was its initial charge?\nA. 16q.\nB. 8q.\nC. 2q.\nD. 4q.\nE. 10q.\nF. 20q.\nG. 64q.\nH. 128q.\nI. 32q.\nJ. 40q.\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "I",
+    "subject": "physics",
+    "source_id": "9219"
+  },
+  {
+    "id": "B20",
+    "prompt": "The solid angle subtended by an area of 2400 cm^2 on the surface of a sphere of diameter 1.2 m is\nA. 3 / 4.\nB. 2 / 5.\nC. 1 / 2.\nD. 1 / 3.\nE. 1 / 5.\nF. 1 / 4.\nG. 2 / 3.\nH. 4 / 5.\nI. 3 / 2.\nJ. 5 / 6.\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "G",
+    "subject": "engineering",
+    "source_id": "11360"
+  },
+  {
+    "id": "B21",
+    "prompt": "In December, a toy store sold 934 puzzles. Each puzzle cost $6, including tax. What was the total cost of the puzzles sold, including tax?\nA. $5,644\nB. $5,804\nC. $5,434 \nD. $6,004\nE. $5,604 \nF. $5,484 \nG. $5,524\nH. $5,684 \nI. $5,764\nJ. $5,904\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "E",
+    "subject": "math",
+    "source_id": "8353"
+  },
+  {
+    "id": "B22",
+    "prompt": "You want to cluster 7 points into 3 clusters using the k-Means Clustering algorithm. Suppose after the first iteration, clusters C1, C2 and C3 contain the following two-dimensional points: C1 contains the 2 points: {(0,6), (6,0)} C2 contains the 3 points: {(2,2), (4,4), (6,6)} C3 contains the 2 points: {(5,5), (7,7)} What are the cluster centers computed for these 3 clusters?\nA. C1: (3,3), C2: (6,6), C3: (12,12)\nB. C1: (6,6), C2: (12,12), C3: (12,12)\nC. C1: (3,3), C2: (4,4), C3: (6,6)\nD. C1: (1,1), C2: (4,4), C3: (6,6)\nE. C1: (0,0), C2: (4,4), C3: (6,6)\nF. C1: (6,0), C2: (4,4), C3: (7,7)\nG. C1: (3,3), C2: (2,2), C3: (7,7)\nH. C1: (2,2), C2: (5,5), C3: (7,7)\nI. C1: (0,0), C2: (48,48), C3: (35,35)\nJ. C1: (0,6), C2: (2,2), C3: (5,5)\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "C",
+    "subject": "computer science",
+    "source_id": "10653"
+  },
+  {
+    "id": "B23",
+    "prompt": "When water changes to steam, energy is\nA. converted into matter\nB. changed to a different form\nC. transferred to the surrounding environment\nD. created within the water\nE. both absorbed and released simultaneously\nF. conserved as the phase change occurs\nG. not involved in the process\nH. absorbed by the water\nI. released by the water\nJ. destroyed as the phase change occurs\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "physics",
+    "source_id": "9429"
+  },
+  {
+    "id": "B24",
+    "prompt": "A diode (p-n junction) when reverse biased act as\nA. Amplifier\nB. Zener diode\nC. Battery\nD. Transformer\nE. Off Switch\nF. Capacitor\nG. Inductor\nH. On Switch\nI. Transistor\nJ. Resistor\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "E",
+    "subject": "engineering",
+    "source_id": "12125"
+  },
+  {
+    "id": "B25",
+    "prompt": "The amount of rainfall per month in a certain city is approximately normally distributed, with a mean of six inches and a standard deviation of 1.6 inches. Which of the following is the highest amount of rainfall, in inches, this city could have this month for the month to be among the 10percent driest months the city has seen?\nA. 3.5\nB. 7.6\nC. 8.05\nD. 3.37\nE. 2.3\nF. 4.6\nG. 5.2\nH. 3.95\nI. 6.1\nJ. 2.8\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "H",
+    "subject": "math",
+    "source_id": "8885"
+  },
+  {
+    "id": "B26",
+    "prompt": "Of the following, which gives the best upper bound for the value of f(N) where f is a solution to the recurrence f(2N + 1) = f(2N) = f(N) + log N for N >= 1, with f(1) = 0?\nA. O(N log(log N))\nB. O(N^2)\nC. O(N)\nD. O(log N)\nE. O((log N)^2)\nF. O(N log N)\nG. O(2^N)\nH. O(1)\nI. O(log N) + 0(1)\nJ. O(N^2 log N)\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "E",
+    "subject": "computer science",
+    "source_id": "10687"
+  },
+  {
+    "id": "B27",
+    "prompt": "White light is normally incident on a puddle of water (index of refraction 1.33). A thin (500 nm) layer of oil (index of refraction 1.5) floats on the surface of the puddle. Of the following, the most strongly reflected wavelength is\nA. 750 nm\nB. 350 nm\nC. 450 nm\nD. 650 nm\nE. 550 nm\nF. 500 nm\nG. 600 nm\nH. 400 nm\nI. 700 nm\nJ. 800 nm\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "G",
+    "subject": "physics",
+    "source_id": "9050"
+  },
+  {
+    "id": "B28",
+    "prompt": "A sinusoidal signal is analog signal, because\nA. it is a square wave signal\nB. it has a constant frequency\nC. it is positive for one half cycle\nD. it can only have a single value at a time\nE. it has a sinusoidal waveform\nF. it can only have two values: positive and negative\nG. it can have a number of values between the negative and positive peaks\nH. it has positive as well as negative values\nI. it is a digital signal\nJ. it is negative for one half cycle\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "G",
+    "subject": "engineering",
+    "source_id": "12049"
+  },
+  {
+    "id": "B29",
+    "prompt": "A point $(x,y)$ is randomly picked from inside the rectangle with vertices $(0,0)$, $(3,0)$, $(3,2)$, and $(0,2)$. What is the probability that $x < y$?\nA. \\frac{1}{12}\nB. \\frac{3}{5}\nC. \\frac{1}{2}\nD. \\frac{1}{5}\nE. \\frac{3}{4}\nF. \\frac{1}{3}\nG. \\frac{2}{5}\nH. \\frac{2}{3}\nI. \\frac{1}{6}\nJ. \\frac{1}{4}\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "F",
+    "subject": "math",
+    "source_id": "7944"
+  },
+  {
+    "id": "B30",
+    "prompt": "In the Internet Protocol (IP) suite of protocols, which of the following best describes the purpose of the Address Resolution Protocol?\nA. To determine the host name of a given hardware address\nB. To translate Web addresses to host names\nC. To determine the IP address of a given hardware address\nD. To translate hardware addresses to IP addresses\nE. To determine the hardware address of a given IP address\nF. To translate IP addresses to host names\nG. To determine the host name of a given IP address\nH. To translate host names to Web addresses\nI. To determine the IP address of a given host name\nJ. To determine the hardware address of a given host name\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "E",
+    "subject": "computer science",
+    "source_id": "10594"
+  },
+  {
+    "id": "B31",
+    "prompt": "Two spaceships approach Earth with equal speeds, as measured by an observer on Earth, but from opposite directions. A meterstick on one spaceship is measured to be 60 cm long by an occupant of the other spaceship. What is the speed of each spaceship, as measured by the observer on Earth?\nA. 0.4c\nB. 0.1c\nC. 1.0c\nD. 0.9c\nE. 0.2c\nF. 0.5c\nG. 0.6c\nH. 0.3c\nI. 0.8c\nJ. 0.7c\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "F",
+    "subject": "physics",
+    "source_id": "9055"
+  },
+  {
+    "id": "B32",
+    "prompt": "A 0 - 100 V voltmeter has a guaranteed accuracy of 2 % of full scale reading. The voltage measured by the voltmeter is 75 V. The limiting error is in percentage\nA. 1 %.\nB. 2.66 %.\nC. 2.5 %.\nD. 5 %.\nE. 2 %.\nF. 1.5 %.\nG. 2.33 %.\nH. 3.33 %.\nI. 3 %.\nJ. 4 %.\nReply with only the single uppercase letter of the correct option (A-J).",
+    "answer": "B",
+    "subject": "engineering",
+    "source_id": "11967"
+  }
+]
